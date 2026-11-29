@@ -1,3 +1,5 @@
+from typing import Literal
+from reports import monitoring_excel
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import and_
 from models import User, Grade
@@ -50,4 +52,11 @@ def build_monitoring_router(get_db, get_user):
             result.append(dict(**r, grade_count=len(scores), average=round(avg,2) if avg is not None else None, attendance=round(attendance,2) if attendance is not None else None, status=status, reasons=reasons))
         result.sort(key=lambda r: (r['status']!='risk',r['name'],r['student_id']))
         return dict(filters=filters, students=result, summary=dict(total=len(result), risk=sum(r['status']=='risk' for r in result), insufficient=sum(r['status']=='insufficient' for r in result), average=round(sum(all_scores)/len(all_scores),2) if all_scores else None, attendance=round(100*attended/marked,2) if marked else None), trend=[dict(month=m,average=round(sum(v)/len(v),2),count=len(v)) for m,v in sorted(months.items())])
+    @router.get('/export')
+    def export(semester_id: int | None = None, group_id: int | None = None,
+               subject_id: int | None = None, min_grade: float = Query(3.0, ge=2, le=5),
+               min_attendance: float = Query(75, ge=0, le=100), risk_only: bool = False,
+               lang: Literal['ru','kz','en'] = 'ru', db=Depends(get_db), user=Depends(get_user)):
+        data = report(semester_id, group_id, subject_id, min_grade, min_attendance, db, user)
+        return monitoring_excel(data, lang, (semester_id,group_id,subject_id), min_grade,min_attendance,risk_only)
     return router

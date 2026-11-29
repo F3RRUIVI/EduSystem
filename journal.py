@@ -1,3 +1,4 @@
+from reports import journal_excel
 from datetime import date
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
@@ -104,4 +105,8 @@ def build_journal_router(get_db, get_user, get_admin):
         e.attendance=data.attendance
         db.add(ActivityLog(action_type='journal_updated',text=f'Journal {id}: teacher {user.id}, student {s.id}, {data.day}, grade {old} -> {data.grade}, attendance {data.attendance}',date=date.today().isoformat()))
         db.commit(); return {'status':'success'}
+    @router.get('/assignments/{id}/export')
+    def export(id: int, lang: Literal['ru','kz','en'] = 'ru', db=Depends(get_db), user=Depends(get_user)):
+        data = read(id,db,user)
+        return journal_excel(data,view(db,get(db,Assignment,id)),lang)
     return router

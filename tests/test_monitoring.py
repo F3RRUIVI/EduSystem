@@ -39,3 +39,17 @@ def test_monitoring():
     assert get(99,'?min_grade=2&min_attendance=50').json()['summary']['risk']==0
     assert get(99,'?min_grade=6').status_code==422
     assert get(99,'?min_attendance=-1').status_code==422
+
+    from io import BytesIO
+    from openpyxl import load_workbook
+    for lang, names in [('ru',['Сводка','Студенты','Динамика']),('kz',['Жиынтық','Студенттер','Динамика']),('en',['Summary','Students','Trend'])]:
+        r=c.get('/api/monitoring/export',params={'lang':lang,'risk_only':True},headers={'x-id':'99'})
+        assert r.status_code==200
+        wb=load_workbook(BytesIO(r.content));assert wb.sheetnames==names
+        assert wb[names[1]].max_row==2 and wb[names[1]]['E2'].value==0.5
+        assert wb[names[1]]['E2'].number_format=='0.0%'
+    r=c.get('/api/monitoring/export?lang=en',headers={'x-id':'2'})
+    wb=load_workbook(BytesIO(r.content));assert wb['Students'].max_row==2 and wb['Students']['A2'].value=='2'
+    assert c.get('/api/monitoring/export?min_grade=6',headers={'x-id':'99'}).status_code==422
+    r=c.get('/api/monitoring/export?group_id=2&lang=en',headers={'x-id':'2'})
+    assert load_workbook(BytesIO(r.content))['Students'].max_row==1

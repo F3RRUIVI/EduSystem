@@ -39,5 +39,14 @@ def test_journal():
     result=c.get(base+'/1',headers=h(2)).json();assert len(result['students'])==1 and result['entries'][0]['attendance']=='present'
     assert c.get(base+'/1',headers=h(4)).status_code==403
     assert c.get(base+'/1',headers=h(5)).status_code==403
+    from io import BytesIO
+    from openpyxl import load_workbook
+    export=base+'/1/export?lang=en'
+    for i in (1,2,99):
+        r=c.get(export,headers=h(i));assert r.status_code==200
+        wb=load_workbook(BytesIO(r.content));assert wb.sheetnames==['Summary','Grades','Attendance']
+        assert wb['Grades']['C2'].value==4 and wb['Attendance']['C2'].value=='Present'
+    assert c.get(export,headers=h(4)).status_code==403
+    assert c.get(export,headers=h(5)).status_code==403
     assert c.put(url,json={**entry,'grade':None},headers=h(1)).status_code==200
     with Session() as db: assert db.query(Grade).count()==0
