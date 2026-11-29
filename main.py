@@ -552,3 +552,6 @@ async def remove_grade(grade_id: int, db: Session = Depends(get_db), teacher=Dep
 app.include_router(build_router(get_db, get_current_admin, get_current_user))
 
 app.include_router(build_journal_router(get_db, get_current_user, get_current_admin))
+
+from monitoring import build_monitoring_router
+app.include_router(build_monitoring_router(get_db, get_current_user))

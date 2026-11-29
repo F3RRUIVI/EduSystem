@@ -634,3 +634,15 @@ body.dark-theme textarea {
 .dashboard-lang:focus-visible { outline: 2px solid var(--primary-blue); outline-offset: 2px; }
 @media(max-width: 700px) { .header { flex-wrap: wrap; gap: 12px; } .header-icons { flex-wrap: wrap; } }
 .journal-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.journal-form label,#journalV3 label{display:flex;flex-direction:column;gap:6px}.journal-scroll{overflow-x:auto;margin-top:16px}#journalV3 select,#journalV3 input{padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-light);color:var(--text-main);max-width:100%}#journalV3 td{min-width:90px}#journalV3>div>select{margin:12px 0;width:100%}
+
+/* Performance monitoring */
+.monitor-note {color:var(--text-muted);font-size:13px;margin:12px 0;line-height:1.5;}
+.monitor-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:18px 0;}
+.monitor-stats>div {border:1px solid var(--border-color);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;}
+.monitor-stats span {color:var(--text-muted);font-size:13px;}
+.monitor-stats strong {font-size:24px;}
+.monitor-risk {color:var(--danger-red);font-weight:600;}
+.monitor-normal {color:var(--success-green);font-weight:600;}
+.monitor-insufficient {color:var(--text-muted);}
+#monitoring .journal-scroll {margin-top:12px;}
+#monitoring h3 {margin:12px 0;}

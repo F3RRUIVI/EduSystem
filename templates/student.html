@@ -18,6 +18,7 @@
             <a href="#" onclick="switchTab('grades', this)"><i class="fa-solid fa-star"></i> Мои оценки</a>
             <a href="#" onclick="switchTab('enroll', this)"><i class="fa-solid fa-book-open"></i> Запись на дисциплины</a>
             <a href="#" onclick="switchTab('journalV3', this); loadJournalV3()"><i class="fa-solid fa-calendar-check"></i> Учебный журнал</a>
+            <a href="#" onclick="switchTab('monitoring', this); loadMonitoring()"><i class="fa-solid fa-chart-line"></i> Мониторинг успеваемости</a>
         </div>
         <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Выйти</a>
     </div>
@@ -67,6 +68,7 @@
         </div>
 
         <!-- ВКЛАДКА: ДАШБОРД -->
+        <div id="tab-monitoring" class="section-content" style="display: none;"><div class="card" id="monitoring" data-role="student"></div></div>
         <div id="tab-journalV3" class="section-content" style="display: none;"><div class="card" id="journalV3" data-role="student"><h3>Учебный журнал</h3></div></div>
         <div id="tab-dashboard" class="section-content">
             <div class="stats-grid">
@@ -234,7 +236,7 @@
         element.classList.add('active');
 
         const titles = { 'dashboard': eduT('Личный кабинет'), 'grades': eduT('Мои оценки'), 'enroll': eduT('Запись на дисциплины') };
-        document.querySelector('.header-title h2').innerText = titles[tabId] || eduT("Учебный журнал");
+        document.querySelector('.header-title h2').innerText = titles[tabId] || eduT(tabId === "monitoring" ? "Мониторинг успеваемости" : "Учебный журнал");
 
         if (tabId === 'enroll') { loadAvailableSubjects(); loadMyEnrollments(); }
     }
@@ -380,5 +382,6 @@
     loadAllData();
 </script>
 <script src="/static/js/journal.js"></script>
+<script src="/static/js/monitoring.js"></script>
 </body>
 </html>
