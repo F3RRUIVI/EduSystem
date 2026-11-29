@@ -250,7 +250,12 @@
     }
 
     // --- МОДАЛЬНЫЕ ОКНА ---
-    function openGradeModal() { 
+    function openAcademicJournal() {
+        const link = [...document.querySelectorAll('.nav-links a')].find(a => (a.getAttribute('onclick') || '').includes("switchTab('journalV3'"));
+        if (link) link.click();
+    }
+    function openGradeModal() {
+        if (hasAcademicAssignments) { openAcademicJournal(); return; } 
         document.getElementById('gradeModal').style.display = 'flex'; 
         document.getElementById('dateInput').valueAsDate = new Date(); 
     }
@@ -264,11 +269,14 @@
     function closeProfile() { document.getElementById('profileModal').style.display = 'none'; }
 
     // --- ЗАГРУЗКА ДАННЫХ ---
+    let hasAcademicAssignments = false;
     let studentsList = [];
     let myGradesList = [];
 
     async function loadAllData() {
         // 1. Студенты
+        const assignmentRes = await authFetch('/api/journal/assignments');
+        if (assignmentRes.ok) hasAcademicAssignments = (await assignmentRes.json()).length > 0;
         const studRes = await authFetch('/api/students');
         if (studRes.ok) {
             studentsList = await studRes.json();
@@ -283,7 +291,7 @@
             tbody.innerHTML = '';
             studentsList.forEach(s => {
                 tbody.innerHTML += `<tr><td>${escapeText(s.full_name)}</td><td>${escapeText(s.group_name || '-')}</td>
-                    <td><button onclick="openGradeModalFor(${s.id})" class="btn-action" style="padding: 6px 12px; font-size: 12px;">${eduT("Оценить")}</button></td></tr>`;
+                    <td><button onclick="openGradeModalFor(${s.id})" class="btn-action" style="padding: 6px 12px; font-size: 12px;">${eduT(hasAcademicAssignments ? 'Учебный журнал' : 'Оценить')}</button></td></tr>`;
             });
         }
 
@@ -355,12 +363,13 @@
         const tbody = document.getElementById('journalTableBody');
         tbody.innerHTML = myGradesList.length === 0 ? '<tr><td colspan="4" style="text-align: center;">' + eduT("Нет оценок") + '</td></tr>' : '';
         myGradesList.forEach(g => {
-            tbody.innerHTML += `<tr><td>${escapeText(g.student_name)}</td><td style="font-weight: bold; color: ${g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')};">${g.grade}</td><td>${escapeText(g.date)}</td><td><button class="btn-action" onclick="editGrade(${g.id})">${eduT("Изменить")}</button> <button class="btn-action" onclick="deleteGrade(${g.id})">${eduT("Удалить")}</button></td></tr>`;
+            tbody.innerHTML += `<tr><td>${escapeText(g.student_name)}</td><td style="font-weight: bold; color: ${g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')};">${g.grade}</td><td>${escapeText(g.date)}</td><td>${g.journal_linked ? `<button class="btn-action" onclick="openAcademicJournal()">${eduT('Учебный журнал')}</button>` : `<button class="btn-action" onclick="editGrade(${g.id})">${eduT('Изменить')}</button> <button class="btn-action" onclick="deleteGrade(${g.id})">${eduT('Удалить')}</button>`}</td></tr>`;
         });
     }
 
     let distChartInstance = null;
     function renderDistributionChart(dist) {
+        if (typeof Chart === "undefined") return;
         const ctx = document.getElementById('teacherDistChart').getContext('2d');
         if (distChartInstance) {
             distChartInstance.data.datasets[0].data = [dist[2], dist[3], dist[4], dist[5]];

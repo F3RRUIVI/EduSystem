@@ -8,7 +8,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator, StrictInt
 from sqlalchemy.orm import Session
 from models import init_db, SessionLocal, User, Grade, Announcement, Enrollment, ActivityLog
-from academic import sync_catalogs, validate_user_fields, build_router
+from academic import sync_catalogs, validate_user_fields, build_router, Group
 from journal import Assignment, JournalEntry, build_journal_router
 from passlib.context import CryptContext
 import openpyxl
@@ -29,7 +29,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/token")
 
-app = FastAPI(title="EduSystem API", version="1.1.0")
+app = FastAPI(title="EduSystem API", version="7.1.0")
 init_db()
 sync_catalogs()
 
@@ -240,7 +240,11 @@ async def export_admin_excel(db: Session = Depends(get_db), current_admin=Depend
 async def get_students(db: Session = Depends(get_db), current_user=Depends(get_current_staff)):
     query = db.query(User).filter(User.role == 'student')
     if current_user.role == 'teacher':
-        query = query.join(Enrollment, Enrollment.student_id == User.id).filter(Enrollment.subject == current_user.subject)
+        assigned_groups = db.query(Group.name).join(Assignment, Assignment.group_id == Group.id).filter(Assignment.teacher_id == current_user.id)
+        if db.query(Assignment).filter_by(teacher_id=current_user.id).first():
+            query = query.filter(User.group_name.in_(assigned_groups))
+        else:
+            query = query.join(Enrollment, Enrollment.student_id == User.id).filter(Enrollment.subject == current_user.subject)
     students = query.all()
     return [{"id": s.id, "full_name": s.full_name, "group_name": s.group_name} for s in students]
 
@@ -271,7 +275,8 @@ async def get_teacher_grades(teacher_id: int, db: Session = Depends(get_db), cur
     if current_user.role == "teacher" and current_user.id != teacher_id:
         raise HTTPException(403, "Недостаточно прав")
     grades = db.query(Grade, User).join(User, Grade.student_id == User.id).filter(Grade.teacher_id == teacher_id).all()
-    return [{"id": g.Grade.id, "subject": g.Grade.subject, "grade": g.Grade.grade, "date": g.Grade.date, "student_name": g.User.full_name} for g in grades]
+    linked_ids = {r[0] for r in db.query(JournalEntry.grade_id).filter(JournalEntry.grade_id.isnot(None)).all()}
+    return [{"id": g.Grade.id, "subject": g.Grade.subject, "grade": g.Grade.grade, "date": g.Grade.date, "student_name": g.User.full_name, "journal_linked": g.Grade.id in linked_ids} for g in grades]
 
 @app.get("/api/grades/student/{student_id}/subject/{subject}")
 async def get_student_grades_by_subject(student_id: int, subject: str, db: Session = Depends(get_db), current_user=Depends(get_current_staff)):

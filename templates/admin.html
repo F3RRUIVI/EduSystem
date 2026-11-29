@@ -414,6 +414,7 @@
     }
 
     function updateCharts(data) {
+        if (typeof Chart === "undefined") return;
         let studentsCount = data.users.filter(u => u.role === 'student').length;
         let teachersCount = data.users.filter(u => u.role === 'teacher').length;
         let totalUsers = studentsCount + teachersCount;
@@ -503,6 +504,7 @@
     }
 
     function renderDistributionChart(data) {
+        if (typeof Chart === "undefined") return;
         let counts = data.distribution || {2: 0, 3: 0, 4: 0, 5: 0};
         let totalGrades = counts[2] + counts[3] + counts[4] + counts[5];
 

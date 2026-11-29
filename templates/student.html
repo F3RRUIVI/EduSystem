@@ -296,6 +296,7 @@
 
     let studentChartInstance = null;
     function renderStudentChart(dist) {
+        if (typeof Chart === "undefined") return;
         const ctx = document.getElementById('studentDistChart').getContext('2d');
         if (studentChartInstance) {
             studentChartInstance.data.datasets[0].data = [dist[2], dist[3], dist[4], dist[5]];
