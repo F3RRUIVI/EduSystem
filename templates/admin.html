@@ -34,6 +34,7 @@
             <a href="#" class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-house"></i> Дашборд</a>
             <a href="#" onclick="switchTab('teachers', this)"><i class="fa-solid fa-chalkboard-user"></i> Преподаватели</a>
             <a href="#" onclick="switchTab('students', this)"><i class="fa-solid fa-user-graduate"></i> Студенты</a>
+            <a href="#" onclick="switchTab('academic', this)"><i class="fa-solid fa-book-open"></i> Учебный процесс</a>
             <a href="#" onclick="switchTab('announcements', this)"><i class="fa-solid fa-bullhorn"></i> Объявления</a>
         </div>
         <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Выйти</a>
@@ -192,6 +193,12 @@
             </div>
         </div>
 
+        <div id="tab-academic" class="section-content">
+          <div class="card"><h3>Учебные группы и дисциплины</h3><div id="academicCatalogs"></div></div>
+          <div class="card"><h3>Учебные семестры</h3><p>Справочник периодов (оценки пока не привязаны к семестрам).</p><form id="semesterForm" class="academic-form"><input name="name" placeholder="2026–2027 / 1 семестр" required maxlength="100"><label>Начало <input name="starts_on" type="date" required></label><label>Окончание <input name="ends_on" type="date" required></label><label><input name="active" type="checkbox"> Активный</label><button class="btn-action">Сохранить</button><button type="button" id="cancelSemester">Сбросить</button></form><div id="academicSemesters"></div></div>
+          <div class="card"><h3>Редактирование пользователей</h3><form id="academicUserForm" class="academic-form"><select id="academicUser" required></select><input id="academicName" placeholder="ФИО" required maxlength="200"><select id="academicGroup"></select><select id="academicSubject"></select><button class="btn-action">Сохранить</button></form></div>
+          <div class="card"><h3>Назначение дисциплины студенту</h3><form id="academicEnrollForm" class="academic-form"><select id="academicStudent" required></select><select id="academicEnrollSubject" required></select><button class="btn-action">Назначить</button></form><div id="academicEnrollments"></div></div>
+        </div>
         <div id="tab-announcements" class="section-content">
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -213,8 +220,8 @@
                 <div class="form-group" style="margin-bottom: 15px;"><label>ФИО</label><input type="text" id="newFullName" required placeholder="Иванов Иван Иванович" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;"></div>
                 <div class="form-group" style="margin-bottom: 15px;"><label>Логин</label><input type="text" id="newLogin" required placeholder="login123" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;"></div>
                 <div class="form-group" style="margin-bottom: 15px;"><label>Пароль</label><input type="password" id="newPassword" required placeholder="Минимум 3 символа" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;"></div>
-                <div id="studentFields" style="display: none;"><div class="form-group" style="margin-bottom: 15px;"><label>Группа</label><input type="text" id="newGroup" placeholder="ИС-21" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;"></div></div>
-                <div id="teacherFields" style="display: none;"><div class="form-group" style="margin-bottom: 15px;"><label>Предмет</label><input type="text" id="newSubject" placeholder="Математика" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px;"></div></div>
+                <div id="studentFields" style="display: none;"><div class="form-group" style="margin-bottom: 15px;"><label>Группа</label><select id="newGroup" style="width:100%;padding:10px"></select></div></div>
+                <div id="teacherFields" style="display: none;"><div class="form-group" style="margin-bottom: 15px;"><label>Предмет</label><select id="newSubject" style="width:100%;padding:10px"></select></div></div>
                 <div style="display: flex; gap: 10px; margin-top: 25px;">
                     <button type="submit" class="btn-action" style="flex: 1; padding: 12px;">Сохранить</button>
                     <button type="button" onclick="closeAddModal()" style="flex: 1; padding: 12px; background: #f1f5f9; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">Отмена</button>
@@ -351,10 +358,11 @@
         document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
         element.classList.add('active');
 
-        const titles = { 'dashboard': 'Дашборд', 'teachers': 'Преподаватели', 'students': 'Студенты', 'announcements': 'Объявления' };
+        const titles = { 'dashboard': 'Дашборд', 'teachers': 'Преподаватели', 'students': 'Студенты', 'announcements': 'Объявления', 'academic': 'Учебный процесс' };
         document.querySelector('.header-title h2').innerText = titles[tabId];
         
         if (tabId === 'announcements') loadAnnouncements();
+        if (tabId === 'academic') loadAcademic();
         
         currentTeacherPage = 1;
         currentStudentPage = 1;
@@ -792,7 +800,8 @@
         loadAnnouncements();
     }
 
-    function openAddModal(role) {
+    async function openAddModal(role) {
+        try { await refreshCatalogOptions(); } catch (e) { showToast(e.message, "error"); return; }
         document.getElementById('addModal').style.display = 'flex';
         document.getElementById('addUserForm').reset();
         document.getElementById('newRole').value = role;
@@ -826,7 +835,7 @@
             closeAddModal();
             loadDashboardData();
         } else {
-            showToast(result.message, 'error');
+            showToast(result.message || (typeof result.detail === 'string' ? result.detail : 'Проверьте данные'), 'error');
         }
     });
 
@@ -875,5 +884,6 @@
 
     loadDashboardData();
 </script>
+<script src="/static/js/academic.js"></script>
 </body>
 </html>

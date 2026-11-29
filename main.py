@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator, StrictInt
 from sqlalchemy.orm import Session
 from models import init_db, SessionLocal, User, Grade, Announcement, Enrollment, ActivityLog
+from academic import sync_catalogs, validate_user_fields, build_router
 from passlib.context import CryptContext
 import openpyxl
 import io
@@ -29,6 +30,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/token")
 
 app = FastAPI(title="EduSystem API", version="1.1.0")
 init_db()
+sync_catalogs()
 
 app.mount("/static", StaticFiles(directory=str(Path(__file__).resolve().parent / "static")), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "templates"))
@@ -170,6 +172,7 @@ async def create_user(data: NewUserData, db: Session = Depends(get_db), current_
     if db.query(User).filter(User.login == data.login).first():
         return {"status": "error", "message": "Логин уже существует"}
     
+    validate_user_fields(db, data.role, data.group_name, data.subject)
     new_user = User(
         login=data.login, password=pwd_context.hash(data.password),
         role=data.role, full_name=data.full_name, group_name=data.group_name, subject=data.subject
@@ -537,3 +540,6 @@ async def remove_grade(grade_id: int, db: Session = Depends(get_db), teacher=Dep
     db.delete(grade)
     log_activity(db, "grade_deleted", f"Оценка №{grade_id} удалена преподавателем {teacher.id}")
     return {"status": "success"}
+
+
+app.include_router(build_router(get_db, get_current_admin, get_current_user))

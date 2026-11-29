@@ -622,3 +622,9 @@ body.dark-theme textarea {
     color: #f1f5f9;
     border-color: #334155;
 }
+
+/* Academic directories */
+.academic-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.academic-form input:not([type=checkbox]),.academic-form select{min-width:140px;padding:9px 12px;border:1px solid var(--border-color);border-radius:7px;background:var(--bg-light);color:var(--text-main)}
+#academicCatalogs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+#tab-academic .card{margin-bottom:20px}
