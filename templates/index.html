@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — EduSystem</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="/static/js/translations.js"></script>
+    <style>
+        /* Дополнительные стили, чтобы сделать селектор как в Платонусе */
+        .lang-select-platonus {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            background: #ffffff;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            cursor: pointer;
+            outline: none;
+            appearance: none; /* Убираем стандартную стрелку браузера */
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px top 50%;
+            background-size: 12px auto;
+            transition: border-color 0.2s;
+        }
+        .lang-select-platonus:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <div class="login-wrapper">
+        <!-- Левая панель (Информационная) -->
+        <div class="login-left">
+            <div class="brand-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="brand-text">
+                    <h3>EduSystem</h3>
+                    <p data-i18n="brand_subtitle">Система управления университетом</p>
+                </div>
+            </div>
+
+            <div class="login-illustration">
+                <svg viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="250" cy="200" r="150" fill="#eff6ff"/>
+                    <circle cx="250" cy="200" r="100" fill="#dbeafe"/>
+                    <rect x="150" y="250" width="200" height="30" rx="4" fill="#2563eb"/>
+                    <rect x="160" y="220" width="180" height="30" rx="4" fill="#3b82f6"/>
+                    <rect x="170" y="190" width="160" height="30" rx="4" fill="#60a5fa"/>
+                    <circle cx="250" cy="120" r="30" fill="#f59e0b"/>
+                    <path d="M220 150 Q250 180 280 150 L280 200 L220 200 Z" fill="#1e293b"/>
+                    <path d="M200 80 L250 60 L300 80 L250 100 Z" fill="#1e293b"/>
+                    <rect x="245" y="100" width="10" height="20" fill="#1e293b"/>
+                    <circle cx="100" cy="100" r="8" fill="#93c5fd"/>
+                    <circle cx="400" cy="300" r="12" fill="#93c5fd"/>
+                    <path d="M80 300 L100 280" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M420 120 L440 100" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="brand-footer">
+                <p data-i18n="copyright">© 2026 EduSystem. Все права защищены.</p>
+            </div>
+        </div>
+
+        <!-- Правая панель (Форма входа) -->
+        <div class="login-right">
+            <div class="login-form-container">
+                
+                <!-- Заголовок -->
+                <div class="login-header">
+                    <h1 data-i18n="login_title">Войти в личный кабинет</h1>
+                    <p data-i18n="login_subtitle">EduSystem — Управление образовательным процессом</p>
+                </div>
+
+                <!-- Селектор языка как в Платонусе -->
+                <select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select-platonus">
+                    <option value="ru">Русский</option>
+                    <option value="kz">Қазақша</option>
+                    <option value="en">English</option>
+                </select>
+
+                <!-- Форма -->
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="login" data-i18n="login_label">Логин</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text" id="login" placeholder="Введите ваш логин" data-i18n="login_placeholder" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password" data-i18n="password_label">Пароль</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" placeholder="Введите ваш пароль" data-i18n="password_placeholder" required>
+                            <i class="fa-regular fa-eye toggle-password" onclick="togglePassword()"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login-main" data-i18n="btn_login">Войти</button>
+                </form>
+
+             <p><span data-i18n="forgot_pass">Забыли пароль?</span> <a href="#" onclick="showToast(t('contact_admin_msg'), 'error')" data-i18n="contact_admin">Обратитесь к администратору</a></p>
+
+                <!-- Тестовые аккаунты -->
+                <div class="demo-box">
+                    <h4><i class="fa-solid fa-circle-info"></i> <span data-i18n="test_accounts">Тестовые аккаунты</span></h4>
+                    <div class="demo-grid">
+                        <div class="demo-item"><span class="role" data-i18n="admin_role">Админ:</span> admin / 123</div>
+                        <div class="demo-item"><span class="role" data-i18n="teacher_role">Препод:</span> teacher1 / 123</div>
+                        <div class="demo-item"><span class="role" data-i18n="student_role">Студент:</span> student1 / 123</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    function escapeText(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+      function showToast(message, type = 'error') {
+        const container = document.getElementById('toast-container');
+        
+        // ОЧИЩАЕМ старые уведомления, чтобы они не накладывались
+        container.innerHTML = ''; 
+
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${escapeText(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function togglePassword() {
+        const passInput = document.getElementById('password');
+        const icon = document.querySelector('.toggle-password');
+        if (passInput.type === 'password') {
+            passInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    function changeLanguage(lang) {
+        localStorage.setItem('appLang', lang);
+        applyTranslations();
+    }
+
+    function applyTranslations() {
+        const lang = localStorage.getItem('appLang') || 'ru';
+        if (typeof translations === 'undefined') return;
+        
+        const dict = translations[lang];
+        if (!dict) return;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (dict[key]) {
+                if (el.tagName === 'INPUT') {
+                    el.placeholder = dict[key];
+                } else {
+                    el.innerText = dict[key];
+                }
+            }
+        });
+        
+        const select = document.getElementById('langSelect');
+        if (select) select.value = lang;
+    }
+
+    // Функция для перевода сообщений об ошибках
+    function getTranslatedError(msg) {
+        const lang = localStorage.getItem('appLang') || 'ru';
+        if (typeof translations === 'undefined' || !translations[lang]) return msg;
+        const dict = translations[lang];
+
+        // Если сообщение с бэкенда содержит определенные слова, подменяем его на ключ из словаря
+        if (msg.includes("Неверный логин") || msg.includes("Incorrect") || msg.includes("қате")) return dict.err_invalid_creds || msg;
+        if (msg.includes("Логин уже существует") || msg.includes("already exists")) return dict.err_login_exists || msg;
+        
+        return msg; // Если перевода нет, возвращаем оригинал
+    }
+
+    function t(key) {
+        const lang = localStorage.getItem('appLang') || 'ru';
+        if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) {
+            return translations[lang][key];
+        }
+        return key;
+    }
+
+    document.addEventListener('DOMContentLoaded', applyTranslations);
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const login = document.getElementById('login').value;
+        const password = document.getElementById('password').value;
+
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ login: login, password: password })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                sessionStorage.setItem('user', JSON.stringify(result.user));
+                sessionStorage.setItem('token', result.access_token);
+                
+                const role = result.user.role;
+                if (role === 'admin') window.location.href = '/admin';
+                else if (role === 'teacher') window.location.href = '/teacher';
+                else if (role === 'student') window.location.href = '/student';
+            } else {
+                showToast(getTranslatedError(result.message || result.detail || "Ошибка входа"), 'error');
+            }
+        } catch (error) {
+            const lang = localStorage.getItem('appLang') || 'ru';
+            const serverError = (typeof translations !== 'undefined' && translations[lang]) ? translations[lang].err_server : 'Ошибка сервера. Попробуйте позже.';
+            showToast(serverError, 'error');
+        }
+    });
+</script>
+</body>
+</html>
