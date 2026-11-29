@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет студента — EduSystem</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="workspace workspace-student">
+    <div id="toast-container"></div>
+
+    <div class="sidebar">
+        <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduSystem</div>
+        <div class="workspace-label">Мои учебные результаты</div><div class="nav-links" aria-label="Навигация">
+            <a href="#" class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-house"></i> Мой профиль</a>
+            <a href="#" onclick="switchTab('grades', this)"><i class="fa-solid fa-star"></i> Мои оценки</a>
+            <a href="#" onclick="switchTab('enroll', this)"><i class="fa-solid fa-book-open"></i> Запись на дисциплины</a>
+            <a href="#" onclick="switchTab('journalV3', this); loadJournalV3()"><i class="fa-solid fa-calendar-check"></i> Учебный журнал</a>
+            <a href="#" onclick="switchTab('monitoring', this); loadMonitoring()"><i class="fa-solid fa-chart-line"></i> Мониторинг успеваемости</a>
+        </div>
+        <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Выйти</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div class="header-title">
+                <h2>Личный кабинет</h2>
+                <p>Добро пожаловать, <span id="studentName">...</span>!</p>
+            </div>
+            
+            <!-- Правая часть шапки: Иконки + Профиль -->
+            <div style="display: flex; align-items: center;">
+                <div class="header-icons" style="position: relative;">
+                    <select id="dashboardLang" class="dashboard-lang" title="Язык интерфейса" aria-label="Язык интерфейса"><option value="ru">Русский</option><option value="kz">Қазақша</option><option value="en">English</option></select>
+                    <!-- Уведомления -->
+                    <button class="icon-btn" onclick="toggleNotifications(event)" title="Уведомления">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="notification-dot" id="notifDot" style="display: none;"></span>
+                    </button>
+                    <!-- Тема -->
+                    <button class="icon-btn" onclick="toggleTheme()" title="Сменить тему">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+
+                    <!-- Выпадающее окно уведомлений -->
+                    <div class="notifications-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <span>Уведомления</span>
+                            <span style="font-size: 12px; color: var(--primary-blue); cursor: pointer;" onclick="closeNotifications()">Закрыть</span>
+                        </div>
+                        <div id="notifList">
+                            <div class="notif-item" style="text-align: center; color: var(--text-muted);">Нет новых уведомлений</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Профиль -->
+                <div class="user-profile" onclick="openProfile()">
+                    <div class="user-details" style="text-align: right; margin-right: 10px;">
+                        <span class="name" id="userNameHeader" style="display: block; font-weight: 600; color: var(--text-main);">Загрузка...</span>
+                        <span class="role" style="font-size: 12px; color: var(--primary-blue); font-weight: 500;" id="groupHeader">Группа</span>
+                    </div>
+                    <div class="avatar"><i class="fa-solid fa-user-graduate"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА: ДАШБОРД -->
+        <div id="tab-monitoring" class="section-content" style="display: none;"><div class="card" id="monitoring" data-role="student"></div></div>
+        <div id="tab-journalV3" class="section-content" style="display: none;"><div class="card" id="journalV3" data-role="student"><h3>Учебный журнал</h3></div></div>
+        <div id="tab-dashboard" class="section-content">
+            <section class="workspace-hero"><div><p class="workspace-kicker">EduSystem</p><h1>Мои учебные результаты</h1><p>Быстрый доступ</p></div><div class="quick-actions"><button type="button" data-quick-tab="grades"><i class="fa-solid fa-star" aria-hidden="true"></i><span>Мои оценки</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="journalV3"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Учебный журнал</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="monitoring"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Мониторинг успеваемости</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></section><div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-info">
+                        <div class="lbl">Средний балл (из 5)</div>
+                        <div class="num" id="statAvg">0.0</div>
+                        <div class="trend" style="color: var(--primary-blue);">За все время</div>
+                    </div>
+                    <div class="icon-box icon-blue"><i class="fa-solid fa-chart-line"></i></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-info">
+                        <div class="lbl">Всего оценок</div>
+                        <div class="num" id="statCount">0</div>
+                        <div class="trend" style="color: var(--success-green);">Получено</div>
+                    </div>
+                    <div class="icon-box icon-green"><i class="fa-solid fa-star"></i></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-info">
+                        <div class="lbl">Моя группа</div>
+                        <div class="num" id="statGroup" style="font-size: 22px;">-</div>
+                        <div class="trend" style="color: var(--text-muted);">Текущая</div>
+                    </div>
+                    <div class="icon-box icon-purple"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-info">
+                        <div class="lbl">Записано дисциплин</div>
+                        <div class="num" id="statEnrolls">0</div>
+                        <div class="trend" style="color: var(--warning-orange);">Активных</div>
+                    </div>
+                    <div class="icon-box icon-orange"><i class="fa-solid fa-book"></i></div>
+                </div>
+            </div>
+
+            <div class="charts-row" style="grid-template-columns: 1fr 1fr;">
+                <div class="card">
+                    <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary-blue);"></i> Мои оценки (распределение)</h3>
+                    <div class="chart-container"><canvas id="studentDistChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3><i class="fa-solid fa-bullhorn" style="color: var(--warning-orange);"></i> Объявления</h3>
+                    <div id="announcementsListStudent">
+                        <p style="color: var(--text-muted);">Загрузка...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА: ОЦЕНКИ -->
+        <div id="tab-grades" class="section-content" style="display: none;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="margin: 0;"><i class="fa-solid fa-star" style="color: var(--success-green);"></i> Все мои оценки</h3>
+                    <button class="btn-action" onclick="downloadStudentExcel()" style="background: var(--success-green);"><i class="fa-solid fa-file-excel"></i> Скачать Excel</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Предмет</th><th>Оценка</th><th>Дата</th><th>Преподаватель</th></tr></thead>
+                        <tbody id="gradesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА: ЗАПИСЬ НА ДИСЦИПЛИНЫ -->
+        <div id="tab-enroll" class="section-content" style="display: none;">
+            <div class="card" style="margin-bottom: 20px;">
+                <h3><i class="fa-solid fa-book-open" style="color: var(--primary-blue);"></i> Доступные дисциплины</h3>
+                <div id="availableSubjectsList" style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 15px;"></div>
+            </div>
+            <div class="card">
+                <h3><i class="fa-solid fa-list-check" style="color: var(--success-green);"></i> Мои записанные дисциплины</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>Дисциплина</th><th>Дата записи</th><th>Действие</th></tr></thead>
+                        <tbody id="myEnrollmentsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ -->
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-content" style="width: 400px;">
+            <h3 style="margin-top: 0; margin-bottom: 20px;">Мой профиль</h3>
+            <p><strong>ФИО:</strong> <span id="profileName"></span></p>
+            <p><strong>Группа:</strong> <span id="profileGroup"></span></p>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border-color);">
+            <h4 style="margin-bottom: 15px;">Сменить пароль</h4>
+            <input type="password" id="oldPassword" class="input-small" placeholder="Старый пароль" style="margin-bottom: 10px;">
+            <input type="password" id="newPasswordProfile" class="input-small" placeholder="Новый пароль" style="margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px;">
+                <button onclick="changePassword()" class="btn-action" style="flex: 1;">Сохранить</button>
+                <button onclick="closeProfile()" class="btn-action" style="flex: 1; background: #f1f5f9; color: var(--text-main);">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+<script src="/static/js/dashboard-i18n.js"></script>
+<script>eduApplyLanguage();</script>
+<script src="/static/js/ui.js"></script>
+<script>
+    function escapeText(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    // --- УТИЛИТЫ ---
+    function showToast(message, type = 'error') {
+        message = eduT(message);
+        const container = document.getElementById('toast-container');
+        container.innerHTML = ''; 
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${escapeText(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const token = sessionStorage.getItem('token');
+    if (!user || user.role !== 'student' || !token) {
+        window.location.href = '/';
+    } else {
+        document.getElementById('userNameHeader').innerText = user.full_name;
+        document.getElementById('studentName').innerText = user.full_name.split(' ')[0] || user.full_name;
+        document.getElementById('groupHeader').innerText = user.group_name || eduT("Группа не указана");
+        document.getElementById('statGroup').innerText = user.group_name || "-";
+    }
+
+    async function downloadStudentExcel() {
+        const res = await authFetch('/api/export/student/' + user.id);
+        if (!res || !res.ok) return showToast(eduT('Не удалось скачать файл'), 'error');
+        const url = URL.createObjectURL(await res.blob());
+        const a = document.createElement('a'); a.href = url; a.download = 'grades.xlsx'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    async function authFetch(url, options = {}) {
+        options.headers = Object.assign({}, options.headers, { 'Authorization': `Bearer ${token}` });
+        const response = await fetch(url, options);
+        if (response.status === 401) { showToast(eduT('Сессия истекла.'), 'error'); setTimeout(logout, 1500); }
+        return response;
+    }
+
+    function logout() { sessionStorage.clear(); window.location.href = '/'; }
+
+    // --- УВЕДОМЛЕНИЯ (тема и окно уведомлений — в /static/js/ui.js) ---
+    function updateNotifications() {
+        // Три последние оценки показываем как уведомления
+        setNotifications(currentGrades.slice(0, 3).map(g => ({
+            title: `${eduT("Оценка:")} ${g.grade}`,
+            text: `${eduT("Предмет:")} ${g.subject}`,
+            date: g.date,
+            color: g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')
+        })));
+    }
+
+    // --- НАВИГАЦИЯ ---
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.section-content').forEach(el => el.style.display = 'none');
+        document.getElementById('tab-' + tabId).style.display = 'block';
+        document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+
+        const titles = { 'dashboard': eduT('Личный кабинет'), 'grades': eduT('Мои оценки'), 'enroll': eduT('Запись на дисциплины') };
+        document.querySelector('.header-title h2').innerText = titles[tabId] || eduT(tabId === "monitoring" ? "Мониторинг успеваемости" : "Учебный журнал");
+
+        if (tabId === 'enroll') { loadAvailableSubjects(); loadMyEnrollments(); }
+    }
+
+    function openProfile() { 
+        document.getElementById('profileModal').style.display = 'flex'; 
+        document.getElementById('profileName').innerText = user.full_name; 
+        document.getElementById('profileGroup').innerText = user.group_name; 
+    }
+    function closeProfile() { document.getElementById('profileModal').style.display = 'none'; }
+
+    // --- ДАННЫЕ ---
+    let currentGrades = [];
+    let allSubjects = [];
+
+    async function loadAllData() {
+        // 1. Оценки
+        const res = await authFetch(`/api/grades/${user.id}`);
+        if (res.ok) {
+            currentGrades = await res.json();
+            document.getElementById('statCount').innerText = currentGrades.length;
+            
+            let sum = 0;
+            const dist = {2:0, 3:0, 4:0, 5:0};
+            const tbody = document.getElementById('gradesTableBody');
+            tbody.innerHTML = '';
+
+            if (currentGrades.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">${eduT("У вас пока нет оценок")}</td></tr>`;
+                document.getElementById('statAvg').innerText = "0.0";
+            } else {
+                currentGrades.forEach(g => {
+                    sum += g.grade; if(dist[g.grade] !== undefined) dist[g.grade]++;
+                    const color = g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)');
+                    tbody.innerHTML += `<tr><td>${escapeText(g.subject)}</td><td style="font-weight: bold; color: ${color};">${g.grade}</td><td>${escapeText(g.date)}</td><td>${escapeText(g.teacher_name)}</td></tr>`;
+                });
+                document.getElementById('statAvg').innerText = (sum / currentGrades.length).toFixed(1);
+            }
+            renderStudentChart(dist);
+            updateNotifications();
+        }
+
+        // 2. Объявления
+        const annRes = await authFetch('/api/announcements');
+        if (annRes.ok) {
+            const anns = await annRes.json();
+            const list = document.getElementById('announcementsListStudent');
+            list.innerHTML = anns.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Нет объявлений") + '</p>' : '';
+            anns.slice(0, 3).forEach(a => {
+                list.innerHTML += `<div style="border-bottom: 1px solid var(--border-color); padding: 10px 0;">
+                    <h4 style="margin-bottom: 5px; font-size: 15px;">${escapeText(a.title)}</h4>
+                    <p style="font-size: 14px; margin-bottom: 5px;">${escapeText(a.content)}</p>
+                    <div style="font-size: 12px; color: var(--text-muted);">${eduT("Дата:")} ${escapeText(a.date)}</div></div>`;
+            });
+        }
+    }
+
+    let studentChartInstance = null;
+    function renderStudentChart(dist) {
+        if (typeof Chart === "undefined") return;
+        const ctx = document.getElementById('studentDistChart').getContext('2d');
+        if (studentChartInstance) {
+            studentChartInstance.data.datasets[0].data = [dist[2], dist[3], dist[4], dist[5]];
+            studentChartInstance.update();
+        } else {
+            studentChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [eduT('Двойки'), eduT('Тройки'), eduT('Четверки'), eduT('Пятерки')],
+                    datasets: [{ data: [dist[2], dist[3], dist[4], dist[5]], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'], borderWidth: 0, cutout: '70%' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15, color: document.body.classList.contains('dark-theme') ? '#f1f5f9' : '#64748b' } } } }
+            });
+        }
+    }
+
+    // --- ЗАПИСЬ НА ДИСЦИПЛИНЫ ---
+    async function loadAvailableSubjects() {
+        const res = await authFetch('/api/subjects');
+        if (!res.ok) return;
+        allSubjects = await res.json();
+        const container = document.getElementById('availableSubjectsList');
+        container.innerHTML = allSubjects.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Нет доступных дисциплин") + '</p>' : '';
+        
+        const myEnrollsRes = await authFetch(`/api/enrollments/${user.id}`);
+        const myEnrolls = await myEnrollsRes.json();
+        const enrolledSubjects = myEnrolls.map(e => e.subject);
+        document.getElementById('statEnrolls').innerText = enrolledSubjects.length;
+
+        allSubjects.forEach(subj => {
+            const isEnrolled = enrolledSubjects.includes(subj);
+            container.innerHTML += `<div style="border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; width: calc(33% - 10px); background: ${document.body.classList.contains('dark-theme') ? '#1e293b' : '#fff'};">
+                <span style="font-weight: 600; font-size: 15px;">${escapeText(subj)}</span>
+                ${isEnrolled 
+                    ? '<span style="color: var(--success-green); font-size: 13px; font-weight: 500;"><i class="fa-solid fa-check"></i> ' + eduT("Вы записаны") + '</span>' 
+                    : `<button data-subject="${escapeText(subj)}" onclick="enrollSubject(this.dataset.subject)" class="btn-action" style="padding: 8px; font-size: 13px;">${eduT("Записаться")}</button>`}
+            </div>`;
+        });
+    }
+
+    async function enrollSubject(subject) {
+        const today = new Date().toISOString().split('T')[0];
+        const res = await authFetch('/api/enroll', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: user.id, subject: subject, date: today })
+        });
+        if (res.ok) { showToast(eduT('Вы записаны!'), 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
+        else { showToast(eduT('Ошибка записи'), 'error'); }
+    }
+
+    async function loadMyEnrollments() {
+        const res = await authFetch(`/api/enrollments/${user.id}`);
+        if (!res.ok) return;
+        const enrollments = await res.json();
+        const tbody = document.getElementById('myEnrollmentsBody');
+        tbody.innerHTML = enrollments.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">${eduT("Вы пока ни на что не записаны")}</td></tr>` : '';
+        
+        enrollments.forEach(e => {
+            tbody.innerHTML += `<tr><td style="font-weight: 500;">${escapeText(e.subject)}</td><td>${escapeText(e.date)}</td>
+                <td><button onclick="cancelEnrollment(${e.id})" class="btn-action" style="background: var(--danger-red); padding: 6px 12px; font-size: 12px;">${eduT("Отменить")}</button></td></tr>`;
+        });
+    }
+
+    async function cancelEnrollment(id) {
+        if (!confirm(eduT("Отменить запись?"))) return;
+        const res = await authFetch(`/api/enrollments/${id}`, { method: 'DELETE' });
+        if (res.ok) { showToast(eduT('Запись отменена'), 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
+    }
+
+    // --- СМЕНА ПАРОЛЯ ---
+    async function changePassword() {
+        const oldP = document.getElementById('oldPassword').value;
+        const newP = document.getElementById('newPasswordProfile').value;
+        if (!oldP || !newP) { showToast(eduT("Заполните поля"), "error"); return; }
+        const res = await authFetch('/api/change-password', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ old_password: oldP, new_password: newP })
+        });
+        const result = await res.json();
+        if (result.status === 'success') { showToast(eduT('Пароль изменен!'), 'success'); closeProfile(); }
+        else { showToast(result.message, 'error'); }
+    }
+
+    loadAllData();
+</script>
+<script src="/static/js/journal.js"></script>
+<script src="/static/js/report-download.js"></script>
+<script src="/static/js/monitoring.js"></script>
+<script src="/static/js/workspace.js"></script>
+</body>
+</html>

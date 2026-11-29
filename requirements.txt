@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+jinja2
+sqlalchemy
+python-jose
+passlib
+bcrypt==4.0.1
+openpyxl
+
+python-multipart
+pydantic>=2,<3
+httpx
+pytest
