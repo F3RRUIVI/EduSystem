@@ -104,6 +104,8 @@ def build_router(get_db, get_admin, get_user):
     def remove(kind:Literal['groups','subjects'],id:int,db=Depends(get_db),admin=Depends(get_admin)):
         row=get_record(db,models[kind],id)
         used=(db.query(User).filter_by(group_name=row.name).first() if kind=='groups' else any(db.query(m).filter_by(subject=row.name).first() for m in (User,Grade,Enrollment)))
+        from journal import Assignment
+        if db.query(Assignment).filter_by(**({"group_id":id} if kind=="groups" else {"subject_id":id})).first(): used=True
         if used: raise HTTPException(409,'Запись используется в учебных данных')
         db.delete(row); commit(db); return {'status':'success'}
     @router.get('/semesters')
@@ -121,12 +123,17 @@ def build_router(get_db, get_admin, get_user):
         commit(db); return semester_view(row)
     @router.delete('/semesters/{id}')
     def delete_semester(id:int,db=Depends(get_db),admin=Depends(get_admin)):
+        from journal import Assignment
+        if db.query(Assignment).filter_by(semester_id=id).first(): raise HTTPException(409,"Semester is in use")
         row=get_record(db,Semester,id); db.delete(row); commit(db); return {'status':'success'}
     @router.patch('/users/{id}')
     def edit_user(id:int,data:UserUpdate,db=Depends(get_db),admin=Depends(get_admin)):
         row=get_record(db,User,id)
         if row.role not in ('teacher','student'): raise HTTPException(403,'Нельзя изменить администратора')
         validate_user_fields(db,row.role,data.group_name,data.subject)
+        from journal import Assignment, JournalEntry
+        if row.role=='teacher' and row.subject!=data.subject and db.query(Assignment).filter_by(teacher_id=id).first(): raise HTTPException(409,'Teacher has assignments')
+        if row.role=='student' and row.group_name!=data.group_name and db.query(JournalEntry).filter_by(student_id=id).first(): raise HTTPException(409,'Student has journal records')
         row.full_name=data.full_name
         if row.role=='student': row.group_name=data.group_name
         else:

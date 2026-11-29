@@ -1,6 +1,7 @@
 /* Shared dashboard localization. User-entered text is not translated. */
 (function () {
  const dictionary = {
+ "Учебный журнал": {"kz":"Оқу журналы","en":"Academic journal"},
  "Дашборд администратора": {
   "kz": "Әкімші тақтасы",
   "en": "Administrator dashboard"

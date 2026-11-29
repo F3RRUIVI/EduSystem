@@ -7,6 +7,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.testclient import TestClient
 from models import Base, User, Grade, Enrollment
 from academic import Group, Subject, Semester, build_router
+import journal
 
 def test_academic_workflow():
     engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)

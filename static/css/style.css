@@ -633,3 +633,4 @@ body.dark-theme textarea {
 .dashboard-lang { max-width: 132px; min-width: 95px; padding: 8px 9px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main); font-size: 13px; cursor: pointer; }
 .dashboard-lang:focus-visible { outline: 2px solid var(--primary-blue); outline-offset: 2px; }
 @media(max-width: 700px) { .header { flex-wrap: wrap; gap: 12px; } .header-icons { flex-wrap: wrap; } }
+.journal-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}.journal-form label,#journalV3 label{display:flex;flex-direction:column;gap:6px}.journal-scroll{overflow-x:auto;margin-top:16px}#journalV3 select,#journalV3 input{padding:9px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-light);color:var(--text-main);max-width:100%}#journalV3 td{min-width:90px}#journalV3>div>select{margin:12px 0;width:100%}

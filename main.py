@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator, StrictInt
 from sqlalchemy.orm import Session
 from models import init_db, SessionLocal, User, Grade, Announcement, Enrollment, ActivityLog
 from academic import sync_catalogs, validate_user_fields, build_router
+from journal import Assignment, JournalEntry, build_journal_router
 from passlib.context import CryptContext
 import openpyxl
 import io
@@ -193,6 +194,8 @@ async def delete_user(user_id: int, db: Session = Depends(get_db), current_admin
         raise HTTPException(404, "Пользователь не найден")
     if target.role == "admin":
         raise HTTPException(400, "Нельзя удалить администратора")
+    if db.query(Assignment).filter_by(teacher_id=user_id).first() or db.query(JournalEntry).filter_by(student_id=user_id).first():
+        raise HTTPException(409, "User has journal records")
     db.query(Grade).filter((Grade.student_id == user_id) | (Grade.teacher_id == user_id)).delete()
     db.query(Enrollment).filter(Enrollment.student_id == user_id).delete()
     db.query(User).filter(User.id == user_id).delete()
@@ -247,6 +250,8 @@ async def add_grade(data: GradeData, db: Session = Depends(get_db), current_teac
     if not student:
         raise HTTPException(404, "Студент не найден")
     
+    if db.query(Assignment).filter_by(teacher_id=current_teacher.id).first():
+        raise HTTPException(409, "Use academic journal for assigned groups")
     if not assigned_student(db, current_teacher, student.id):
         raise HTTPException(403, "Студент не записан на вашу дисциплину")
     new_grade = Grade(
@@ -526,6 +531,7 @@ async def update_grade(grade_id: int, data: GradeUpdate, db: Session = Depends(g
         raise HTTPException(404, "Оценка не найдена")
     if grade.teacher_id != teacher.id:
         raise HTTPException(403, "Недостаточно прав")
+    if db.query(JournalEntry).filter_by(grade_id=grade_id).first(): raise HTTPException(409, "Edit in academic journal")
     grade.grade, grade.date = data.grade, data.date
     log_activity(db, "grade_updated", f"Оценка №{grade_id} изменена преподавателем {teacher.id}")
     return {"status": "success"}
@@ -537,9 +543,12 @@ async def remove_grade(grade_id: int, db: Session = Depends(get_db), teacher=Dep
         raise HTTPException(404, "Оценка не найдена")
     if grade.teacher_id != teacher.id:
         raise HTTPException(403, "Недостаточно прав")
+    if db.query(JournalEntry).filter_by(grade_id=grade_id).first(): raise HTTPException(409, "Edit in academic journal")
     db.delete(grade)
     log_activity(db, "grade_deleted", f"Оценка №{grade_id} удалена преподавателем {teacher.id}")
     return {"status": "success"}
 
 
 app.include_router(build_router(get_db, get_current_admin, get_current_user))
+
+app.include_router(build_journal_router(get_db, get_current_user, get_current_admin))

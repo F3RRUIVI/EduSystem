@@ -36,6 +36,7 @@
             <a href="#" onclick="switchTab('students', this)"><i class="fa-solid fa-user-graduate"></i> Студенты</a>
             <a href="#" onclick="switchTab('academic', this)"><i class="fa-solid fa-book-open"></i> Учебный процесс</a>
             <a href="#" onclick="switchTab('announcements', this)"><i class="fa-solid fa-bullhorn"></i> Объявления</a>
+            <a href="#" onclick="switchTab('journalV3', this); loadJournalV3()"><i class="fa-solid fa-calendar-check"></i> Учебный журнал</a>
         </div>
         <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Выйти</a>
     </div>
@@ -82,6 +83,7 @@
             </div>
         </div>
 
+        <div id="tab-journalV3" class="section-content"><div class="card" id="journalV3" data-role="admin"><h3>Учебный журнал</h3></div></div>
         <div id="tab-dashboard" class="section-content active">
             <div class="stats-grid">
                 <div class="stat-box">
@@ -363,7 +365,7 @@
         element.classList.add('active');
 
         const titles = { 'dashboard': eduT('Дашборд'), 'teachers': eduT('Преподаватели'), 'students': eduT('Студенты'), 'announcements': eduT('Объявления'), 'academic': eduT('Учебный процесс') };
-        document.querySelector('.header-title h2').innerText = titles[tabId];
+        document.querySelector('.header-title h2').innerText = titles[tabId] || eduT("Учебный журнал");
         
         if (tabId === 'announcements') loadAnnouncements();
         if (tabId === 'academic') loadAcademic();
@@ -889,5 +891,6 @@
     loadDashboardData();
 </script>
 <script src="/static/js/academic.js"></script>
+<script src="/static/js/journal.js"></script>
 </body>
 </html>
