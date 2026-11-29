@@ -32,6 +32,7 @@
             </div>
             <div style="display: flex; align-items: center;">
                 <div class="header-icons" style="position: relative;">
+                    <select id="dashboardLang" class="dashboard-lang" title="Язык интерфейса" aria-label="Язык интерфейса"><option value="ru">Русский</option><option value="kz">Қазақша</option><option value="en">English</option></select>
                     <!-- Уведомления -->
                     <button class="icon-btn" onclick="toggleNotifications(event)" title="Уведомления">
                         <i class="fa-solid fa-bell"></i>
@@ -195,12 +196,15 @@
         </div>
     </div>
 
+<script src="/static/js/dashboard-i18n.js"></script>
+<script>eduApplyLanguage();</script>
 <script src="/static/js/ui.js"></script>
 <script>
     function escapeText(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     // --- УТИЛИТЫ ---
     function showToast(message, type = 'error') {
+        message = eduT(message);
         const container = document.getElementById('toast-container');
         container.innerHTML = ''; 
         const toast = document.createElement('div');
@@ -218,13 +222,13 @@
     } else {
         document.getElementById('userNameHeader').innerText = user.full_name;
         document.getElementById('teacherName').innerText = user.full_name.split(' ')[1] || user.full_name;
-        document.getElementById('subjectHeader').innerText = user.subject || "Предмет не указан";
+        document.getElementById('subjectHeader').innerText = user.subject || eduT("Предмет не указан");
     }
 
     async function authFetch(url, options = {}) {
         options.headers = Object.assign({}, options.headers, { 'Authorization': `Bearer ${token}` });
         const response = await fetch(url, options);
-        if (response.status === 401) { showToast('Сессия истекла.', 'error'); setTimeout(logout, 1500); }
+        if (response.status === 401) { showToast(eduT('Сессия истекла.'), 'error'); setTimeout(logout, 1500); }
         return response;
     }
 
@@ -237,7 +241,7 @@
         document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
         element.classList.add('active');
 
-        const titles = { 'dashboard': 'Дашборд преподавателя', 'students': 'Мои студенты', 'journal': 'Журнал оценок' };
+        const titles = { 'dashboard': eduT('Дашборд преподавателя'), 'students': eduT('Мои студенты'), 'journal': eduT('Журнал оценок') };
         document.querySelector('.header-title h2').innerText = titles[tabId];
     }
 
@@ -265,7 +269,7 @@
         if (studRes.ok) {
             studentsList = await studRes.json();
             const select = document.getElementById('studentSelect');
-            select.innerHTML = '<option value="">Выберите студента...</option>';
+            select.innerHTML = '<option value="">' + eduT("Выберите студента...") + '</option>';
             studentsList.forEach(s => {
                 select.innerHTML += `<option value="${s.id}">${escapeText(s.full_name)} (${escapeText(s.group_name)})</option>`;
             });
@@ -275,7 +279,7 @@
             tbody.innerHTML = '';
             studentsList.forEach(s => {
                 tbody.innerHTML += `<tr><td>${escapeText(s.full_name)}</td><td>${escapeText(s.group_name || '-')}</td>
-                    <td><button onclick="openGradeModalFor(${s.id})" class="btn-action" style="padding: 6px 12px; font-size: 12px;">Оценить</button></td></tr>`;
+                    <td><button onclick="openGradeModalFor(${s.id})" class="btn-action" style="padding: 6px 12px; font-size: 12px;">${eduT("Оценить")}</button></td></tr>`;
             });
         }
 
@@ -302,12 +306,12 @@
         if (annRes.ok) {
             const anns = await annRes.json();
             const list = document.getElementById('announcementsListTeacher');
-            list.innerHTML = anns.length === 0 ? '<p style="color: var(--text-muted);">Нет объявлений</p>' : '';
+            list.innerHTML = anns.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Нет объявлений") + '</p>' : '';
             anns.slice(0, 3).forEach(a => {
                 list.innerHTML += `<div style="border-bottom: 1px solid var(--border-color); padding: 10px 0;">
                     <h4 style="margin-bottom: 5px; font-size: 15px;">${escapeText(a.title)}</h4>
                     <p style="font-size: 14px; margin-bottom: 5px;">${escapeText(a.content)}</p>
-                    <div style="font-size: 12px; color: var(--text-muted);">Дата: ${escapeText(a.date)}</div></div>`;
+                    <div style="font-size: 12px; color: var(--text-muted);">${eduT("Дата:")} ${escapeText(a.date)}</div></div>`;
             });
             setNotifications(anns.slice(0, 3).map(a => ({ title: a.title, text: a.content, date: a.date })));
         }
@@ -315,7 +319,7 @@
 
     function renderRecentGrades() {
         const list = document.getElementById('recentGradesList');
-        list.innerHTML = myGradesList.length === 0 ? '<p style="color: var(--text-muted);">Пока нет оценок</p>' : '';
+        list.innerHTML = myGradesList.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Пока нет оценок") + '</p>' : '';
         myGradesList.slice(0, 5).forEach(g => {
             list.innerHTML += `<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
                 <div><p style="font-size: 14px; font-weight: 500;">${escapeText(g.student_name)}</p><span style="font-size: 12px; color: var(--text-muted);">${escapeText(g.date)}</span></div>
@@ -327,27 +331,27 @@
     async function editGrade(id) {
         const g = myGradesList.find(x => x.id === id);
         if (!g) return;
-        const value = prompt('Новая оценка (2–5)', g.grade);
+        const value = prompt(eduT('Новая оценка (2–5)'), g.grade);
         if (value === null) return;
-        if (!/^[2-5]$/.test(value.trim())) return showToast('Введите оценку от 2 до 5');
-        const day = prompt('Дата (ГГГГ-ММ-ДД)', g.date);
+        if (!/^[2-5]$/.test(value.trim())) return showToast(eduT('Введите оценку от 2 до 5'));
+        const day = prompt(eduT('Дата (ГГГГ-ММ-ДД)'), g.date);
         if (day === null) return;
         const r = await authFetch(`/api/grades/${id}`, {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({grade:Number(value),date:day})});
-        if (!r.ok) return showToast('Не удалось изменить оценку');
-        showToast('Оценка изменена', 'success'); await loadAllData();
+        if (!r.ok) return showToast(eduT('Не удалось изменить оценку'));
+        showToast(eduT('Оценка изменена'), 'success'); await loadAllData();
     }
     async function deleteGrade(id) {
-        if (!confirm('Удалить оценку?')) return;
+        if (!confirm(eduT('Удалить оценку?'))) return;
         const r = await authFetch(`/api/grades/${id}`, {method:'DELETE'});
-        if (!r.ok) return showToast('Не удалось удалить оценку');
-        showToast('Оценка удалена', 'success'); await loadAllData();
+        if (!r.ok) return showToast(eduT('Не удалось удалить оценку'));
+        showToast(eduT('Оценка удалена'), 'success'); await loadAllData();
     }
 
     function renderJournalTable() {
         const tbody = document.getElementById('journalTableBody');
-        tbody.innerHTML = myGradesList.length === 0 ? '<tr><td colspan="4" style="text-align: center;">Нет оценок</td></tr>' : '';
+        tbody.innerHTML = myGradesList.length === 0 ? '<tr><td colspan="4" style="text-align: center;">' + eduT("Нет оценок") + '</td></tr>' : '';
         myGradesList.forEach(g => {
-            tbody.innerHTML += `<tr><td>${escapeText(g.student_name)}</td><td style="font-weight: bold; color: ${g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')};">${g.grade}</td><td>${escapeText(g.date)}</td><td><button class="btn-action" onclick="editGrade(${g.id})">Изменить</button> <button class="btn-action" onclick="deleteGrade(${g.id})">Удалить</button></td></tr>`;
+            tbody.innerHTML += `<tr><td>${escapeText(g.student_name)}</td><td style="font-weight: bold; color: ${g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')};">${g.grade}</td><td>${escapeText(g.date)}</td><td><button class="btn-action" onclick="editGrade(${g.id})">${eduT("Изменить")}</button> <button class="btn-action" onclick="deleteGrade(${g.id})">${eduT("Удалить")}</button></td></tr>`;
         });
     }
 
@@ -361,7 +365,7 @@
             distChartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Двойки', 'Тройки', 'Четверки', 'Пятерки'],
+                    labels: [eduT('Двойки'), eduT('Тройки'), eduT('Четверки'), eduT('Пятерки')],
                     datasets: [{ data: [dist[2], dist[3], dist[4], dist[5]], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'], borderWidth: 0, cutout: '70%' }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15 } } } }
@@ -382,18 +386,18 @@
             grade: parseInt(document.getElementById('gradeSelect').value),
             date: document.getElementById('dateInput').value
         };
-        if (!data.student_id) { showToast("Выберите студента!", 'error'); return; }
+        if (!data.student_id) { showToast(eduT("Выберите студента!"), 'error'); return; }
 
         const res = await authFetch('/api/grades', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
         });
         const result = await res.json();
         if (res.ok) {
-            showToast('Оценка выставлена!', 'success');
+            showToast(eduT('Оценка выставлена!'), 'success');
             closeGradeModal();
             loadAllData(); // Перезагружаем данные
         } else {
-            showToast(result.detail || 'Ошибка', 'error');
+            showToast(result.detail || eduT('Ошибка'), 'error');
         }
     });
 
@@ -401,13 +405,13 @@
     async function changePassword() {
         const oldP = document.getElementById('oldPassword').value;
         const newP = document.getElementById('newPasswordProfile').value;
-        if (!oldP || !newP) { showToast("Заполните поля", "error"); return; }
+        if (!oldP || !newP) { showToast(eduT("Заполните поля"), "error"); return; }
         const res = await authFetch('/api/change-password', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ old_password: oldP, new_password: newP })
         });
         const result = await res.json();
-        if (result.status === 'success') { showToast('Пароль изменен!', 'success'); closeProfile(); }
+        if (result.status === 'success') { showToast(eduT('Пароль изменен!'), 'success'); closeProfile(); }
         else { showToast(result.message, 'error'); }
     }
 

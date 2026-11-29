@@ -84,7 +84,7 @@
         if (!list || !dot) return;
 
         if (!items || items.length === 0) {
-            list.innerHTML = '<div class="notif-item" style="text-align: center; color: var(--text-muted);">Нет новых уведомлений</div>';
+            list.innerHTML = '<div class="notif-item" style="text-align: center; color: var(--text-muted);">' + eduT("Нет новых уведомлений") + '</div>';
             dot.style.display = 'none';
             currentSignature = '';
             return;

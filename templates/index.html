@@ -162,6 +162,8 @@
         
         const dict = translations[lang];
         if (!dict) return;
+        document.documentElement.lang = lang === 'kz' ? 'kk' : lang;
+        document.title = dict.login_title + ' — EduSystem';
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');

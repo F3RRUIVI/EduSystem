@@ -31,6 +31,7 @@
             <!-- Правая часть шапки: Иконки + Профиль -->
             <div style="display: flex; align-items: center;">
                 <div class="header-icons" style="position: relative;">
+                    <select id="dashboardLang" class="dashboard-lang" title="Язык интерфейса" aria-label="Язык интерфейса"><option value="ru">Русский</option><option value="kz">Қазақша</option><option value="en">English</option></select>
                     <!-- Уведомления -->
                     <button class="icon-btn" onclick="toggleNotifications(event)" title="Уведомления">
                         <i class="fa-solid fa-bell"></i>
@@ -166,12 +167,15 @@
         </div>
     </div>
 
+<script src="/static/js/dashboard-i18n.js"></script>
+<script>eduApplyLanguage();</script>
 <script src="/static/js/ui.js"></script>
 <script>
     function escapeText(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
     // --- УТИЛИТЫ ---
     function showToast(message, type = 'error') {
+        message = eduT(message);
         const container = document.getElementById('toast-container');
         container.innerHTML = ''; 
         const toast = document.createElement('div');
@@ -189,13 +193,13 @@
     } else {
         document.getElementById('userNameHeader').innerText = user.full_name;
         document.getElementById('studentName').innerText = user.full_name.split(' ')[0] || user.full_name;
-        document.getElementById('groupHeader').innerText = user.group_name || "Группа не указана";
+        document.getElementById('groupHeader').innerText = user.group_name || eduT("Группа не указана");
         document.getElementById('statGroup').innerText = user.group_name || "-";
     }
 
     async function downloadStudentExcel() {
         const res = await authFetch('/api/export/student/' + user.id);
-        if (!res || !res.ok) return showToast('Не удалось скачать файл', 'error');
+        if (!res || !res.ok) return showToast(eduT('Не удалось скачать файл'), 'error');
         const url = URL.createObjectURL(await res.blob());
         const a = document.createElement('a'); a.href = url; a.download = 'grades.xlsx'; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -203,7 +207,7 @@
     async function authFetch(url, options = {}) {
         options.headers = Object.assign({}, options.headers, { 'Authorization': `Bearer ${token}` });
         const response = await fetch(url, options);
-        if (response.status === 401) { showToast('Сессия истекла.', 'error'); setTimeout(logout, 1500); }
+        if (response.status === 401) { showToast(eduT('Сессия истекла.'), 'error'); setTimeout(logout, 1500); }
         return response;
     }
 
@@ -213,8 +217,8 @@
     function updateNotifications() {
         // Три последние оценки показываем как уведомления
         setNotifications(currentGrades.slice(0, 3).map(g => ({
-            title: `Оценка: ${g.grade}`,
-            text: `Предмет: ${g.subject}`,
+            title: `${eduT("Оценка:")} ${g.grade}`,
+            text: `${eduT("Предмет:")} ${g.subject}`,
             date: g.date,
             color: g.grade >= 4 ? 'var(--success-green)' : (g.grade === 3 ? 'var(--warning-orange)' : 'var(--danger-red)')
         })));
@@ -227,7 +231,7 @@
         document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
         element.classList.add('active');
 
-        const titles = { 'dashboard': 'Личный кабинет', 'grades': 'Мои оценки', 'enroll': 'Запись на дисциплины' };
+        const titles = { 'dashboard': eduT('Личный кабинет'), 'grades': eduT('Мои оценки'), 'enroll': eduT('Запись на дисциплины') };
         document.querySelector('.header-title h2').innerText = titles[tabId];
 
         if (tabId === 'enroll') { loadAvailableSubjects(); loadMyEnrollments(); }
@@ -257,7 +261,7 @@
             tbody.innerHTML = '';
 
             if (currentGrades.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">У вас пока нет оценок</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">${eduT("У вас пока нет оценок")}</td></tr>`;
                 document.getElementById('statAvg').innerText = "0.0";
             } else {
                 currentGrades.forEach(g => {
@@ -276,12 +280,12 @@
         if (annRes.ok) {
             const anns = await annRes.json();
             const list = document.getElementById('announcementsListStudent');
-            list.innerHTML = anns.length === 0 ? '<p style="color: var(--text-muted);">Нет объявлений</p>' : '';
+            list.innerHTML = anns.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Нет объявлений") + '</p>' : '';
             anns.slice(0, 3).forEach(a => {
                 list.innerHTML += `<div style="border-bottom: 1px solid var(--border-color); padding: 10px 0;">
                     <h4 style="margin-bottom: 5px; font-size: 15px;">${escapeText(a.title)}</h4>
                     <p style="font-size: 14px; margin-bottom: 5px;">${escapeText(a.content)}</p>
-                    <div style="font-size: 12px; color: var(--text-muted);">Дата: ${escapeText(a.date)}</div></div>`;
+                    <div style="font-size: 12px; color: var(--text-muted);">${eduT("Дата:")} ${escapeText(a.date)}</div></div>`;
             });
         }
     }
@@ -296,7 +300,7 @@
             studentChartInstance = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Двойки', 'Тройки', 'Четверки', 'Пятерки'],
+                    labels: [eduT('Двойки'), eduT('Тройки'), eduT('Четверки'), eduT('Пятерки')],
                     datasets: [{ data: [dist[2], dist[3], dist[4], dist[5]], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'], borderWidth: 0, cutout: '70%' }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 15, color: document.body.classList.contains('dark-theme') ? '#f1f5f9' : '#64748b' } } } }
@@ -310,7 +314,7 @@
         if (!res.ok) return;
         allSubjects = await res.json();
         const container = document.getElementById('availableSubjectsList');
-        container.innerHTML = allSubjects.length === 0 ? '<p style="color: var(--text-muted);">Нет доступных дисциплин</p>' : '';
+        container.innerHTML = allSubjects.length === 0 ? '<p style="color: var(--text-muted);">' + eduT("Нет доступных дисциплин") + '</p>' : '';
         
         const myEnrollsRes = await authFetch(`/api/enrollments/${user.id}`);
         const myEnrolls = await myEnrollsRes.json();
@@ -322,8 +326,8 @@
             container.innerHTML += `<div style="border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; display: flex; flex-direction: column; gap: 10px; width: calc(33% - 10px); background: ${document.body.classList.contains('dark-theme') ? '#1e293b' : '#fff'};">
                 <span style="font-weight: 600; font-size: 15px;">${escapeText(subj)}</span>
                 ${isEnrolled 
-                    ? '<span style="color: var(--success-green); font-size: 13px; font-weight: 500;"><i class="fa-solid fa-check"></i> Вы записаны</span>' 
-                    : `<button data-subject="${escapeText(subj)}" onclick="enrollSubject(this.dataset.subject)" class="btn-action" style="padding: 8px; font-size: 13px;">Записаться</button>`}
+                    ? '<span style="color: var(--success-green); font-size: 13px; font-weight: 500;"><i class="fa-solid fa-check"></i> ' + eduT("Вы записаны") + '</span>' 
+                    : `<button data-subject="${escapeText(subj)}" onclick="enrollSubject(this.dataset.subject)" class="btn-action" style="padding: 8px; font-size: 13px;">${eduT("Записаться")}</button>`}
             </div>`;
         });
     }
@@ -334,8 +338,8 @@
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ student_id: user.id, subject: subject, date: today })
         });
-        if (res.ok) { showToast('Вы записаны!', 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
-        else { showToast('Ошибка записи', 'error'); }
+        if (res.ok) { showToast(eduT('Вы записаны!'), 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
+        else { showToast(eduT('Ошибка записи'), 'error'); }
     }
 
     async function loadMyEnrollments() {
@@ -343,31 +347,31 @@
         if (!res.ok) return;
         const enrollments = await res.json();
         const tbody = document.getElementById('myEnrollmentsBody');
-        tbody.innerHTML = enrollments.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Вы пока ни на что не записаны</td></tr>` : '';
+        tbody.innerHTML = enrollments.length === 0 ? `<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">${eduT("Вы пока ни на что не записаны")}</td></tr>` : '';
         
         enrollments.forEach(e => {
             tbody.innerHTML += `<tr><td style="font-weight: 500;">${escapeText(e.subject)}</td><td>${escapeText(e.date)}</td>
-                <td><button onclick="cancelEnrollment(${e.id})" class="btn-action" style="background: var(--danger-red); padding: 6px 12px; font-size: 12px;">Отменить</button></td></tr>`;
+                <td><button onclick="cancelEnrollment(${e.id})" class="btn-action" style="background: var(--danger-red); padding: 6px 12px; font-size: 12px;">${eduT("Отменить")}</button></td></tr>`;
         });
     }
 
     async function cancelEnrollment(id) {
-        if (!confirm("Отменить запись?")) return;
+        if (!confirm(eduT("Отменить запись?"))) return;
         const res = await authFetch(`/api/enrollments/${id}`, { method: 'DELETE' });
-        if (res.ok) { showToast('Запись отменена', 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
+        if (res.ok) { showToast(eduT('Запись отменена'), 'success'); loadAvailableSubjects(); loadMyEnrollments(); }
     }
 
     // --- СМЕНА ПАРОЛЯ ---
     async function changePassword() {
         const oldP = document.getElementById('oldPassword').value;
         const newP = document.getElementById('newPasswordProfile').value;
-        if (!oldP || !newP) { showToast("Заполните поля", "error"); return; }
+        if (!oldP || !newP) { showToast(eduT("Заполните поля"), "error"); return; }
         const res = await authFetch('/api/change-password', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ old_password: oldP, new_password: newP })
         });
         const result = await res.json();
-        if (result.status === 'success') { showToast('Пароль изменен!', 'success'); closeProfile(); }
+        if (result.status === 'success') { showToast(eduT('Пароль изменен!'), 'success'); closeProfile(); }
         else { showToast(result.message, 'error'); }
     }
 
