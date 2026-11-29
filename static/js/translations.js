@@ -1,5 +1,11 @@
 const translations = {
     ru: {
+        hero_title: "Учебные результаты под контролем",
+        hero_description: "Единое пространство для студентов, преподавателей и администрации.",
+        hero_journal: "Электронный журнал",
+        hero_attendance: "Учёт посещаемости",
+        hero_monitoring: "Мониторинг успеваемости",
+
         // Общие
         dashboard: "Дашборд",
         teachers: "Преподаватели",
@@ -54,6 +60,12 @@ const translations = {
         contact_admin_msg: "Обратитесь к администратору для сброса пароля",
     },
     kz: {
+        hero_title: "Оқу нәтижелері бақылауда",
+        hero_description: "Студенттерге, оқытушыларға және әкімшілікке арналған бірыңғай кеңістік.",
+        hero_journal: "Электрондық журнал",
+        hero_attendance: "Сабаққа қатысуды есепке алу",
+        hero_monitoring: "Үлгерімді бақылау",
+
         // Казахский перевод
         dashboard: "Бақылау тақтасы",
         teachers: "Оқытушылар",
@@ -105,6 +117,12 @@ const translations = {
         contact_admin_msg: "Құпия сөзді қалпына келтіру үшін әкімшіге хабарласыңыз",
     },
     en: {
+        hero_title: "Academic progress, in focus",
+        hero_description: "One workspace for students, teachers and administrators.",
+        hero_journal: "Electronic gradebook",
+        hero_attendance: "Attendance tracking",
+        hero_monitoring: "Academic performance monitoring",
+
         // Английский перевод
         dashboard: "Dashboard",
         teachers: "Teachers",

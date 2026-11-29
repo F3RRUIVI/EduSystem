@@ -7,33 +7,9 @@
     <link rel="stylesheet" href="/static/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="/static/js/translations.js"></script>
-    <style>
-        /* Дополнительные стили, чтобы сделать селектор как в Платонусе */
-        .lang-select-platonus {
-            width: 100%;
-            padding: 14px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 15px;
-            background: #ffffff;
-            color: var(--text-main);
-            margin-bottom: 25px;
-            cursor: pointer;
-            outline: none;
-            appearance: none; /* Убираем стандартную стрелку браузера */
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-            background-repeat: no-repeat;
-            background-position: right 15px top 50%;
-            background-size: 12px auto;
-            transition: border-color 0.2s;
-        }
-        .lang-select-platonus:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-    </style>
+
 </head>
-<body>
+<body class="login-page">
     <div id="toast-container"></div>
 
     <div class="login-wrapper">
@@ -49,23 +25,15 @@
                 </div>
             </div>
 
-            <div class="login-illustration">
-                <svg viewBox="0 0 500 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="250" cy="200" r="150" fill="#eff6ff"/>
-                    <circle cx="250" cy="200" r="100" fill="#dbeafe"/>
-                    <rect x="150" y="250" width="200" height="30" rx="4" fill="#2563eb"/>
-                    <rect x="160" y="220" width="180" height="30" rx="4" fill="#3b82f6"/>
-                    <rect x="170" y="190" width="160" height="30" rx="4" fill="#60a5fa"/>
-                    <circle cx="250" cy="120" r="30" fill="#f59e0b"/>
-                    <path d="M220 150 Q250 180 280 150 L280 200 L220 200 Z" fill="#1e293b"/>
-                    <path d="M200 80 L250 60 L300 80 L250 100 Z" fill="#1e293b"/>
-                    <rect x="245" y="100" width="10" height="20" fill="#1e293b"/>
-                    <circle cx="100" cy="100" r="8" fill="#93c5fd"/>
-                    <circle cx="400" cy="300" r="12" fill="#93c5fd"/>
-                    <path d="M80 300 L100 280" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
-                    <path d="M420 120 L440 100" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
-                </svg>
-            </div>
+            <section class="login-hero">
+                <h2 data-i18n="hero_title">Учебные результаты под контролем</h2>
+                <p data-i18n="hero_description">Единое пространство для студентов, преподавателей и администрации.</p>
+                <div class="login-preview">
+                    <div class="login-preview-row"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span data-i18n="hero_journal">Электронный журнал</span></div>
+                    <div class="login-preview-row"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span data-i18n="hero_attendance">Учёт посещаемости</span></div>
+                    <div class="login-preview-row"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span data-i18n="hero_monitoring">Мониторинг успеваемости</span></div>
+                </div>
+            </section>
 
             <div class="brand-footer">
                 <p data-i18n="copyright">© 2026 EduSystem. Все права защищены.</p>
@@ -76,6 +44,11 @@
         <div class="login-right">
             <div class="login-form-container">
                 
+                <div class="login-language"><select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select-platonus" aria-label="Language / Тіл / Язык">
+                    <option value="ru">Русский</option>
+                    <option value="kz">Қазақша</option>
+                    <option value="en">English</option>
+                </select></div>
                 <!-- Заголовок -->
                 <div class="login-header">
                     <h1 data-i18n="login_title">Войти в личный кабинет</h1>
@@ -83,11 +56,7 @@
                 </div>
 
                 <!-- Селектор языка как в Платонусе -->
-                <select id="langSelect" onchange="changeLanguage(this.value)" class="lang-select-platonus">
-                    <option value="ru">Русский</option>
-                    <option value="kz">Қазақша</option>
-                    <option value="en">English</option>
-                </select>
+
 
                 <!-- Форма -->
                 <form id="loginForm">
@@ -95,7 +64,7 @@
                         <label for="login" data-i18n="login_label">Логин</label>
                         <div class="input-wrapper">
                             <i class="fa-regular fa-user"></i>
-                            <input type="text" id="login" placeholder="Введите ваш логин" data-i18n="login_placeholder" required>
+                            <input type="text" id="login" autocomplete="username" placeholder="Введите ваш логин" data-i18n="login_placeholder" required>
                         </div>
                     </div>
 
@@ -103,15 +72,15 @@
                         <label for="password" data-i18n="password_label">Пароль</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-lock"></i>
-                            <input type="password" id="password" placeholder="Введите ваш пароль" data-i18n="password_placeholder" required>
-                            <i class="fa-regular fa-eye toggle-password" onclick="togglePassword()"></i>
+                            <input type="password" id="password" autocomplete="current-password" placeholder="Введите ваш пароль" data-i18n="password_placeholder" required>
+                            <button type="button" class="toggle-password-btn" aria-label="Password visibility" aria-pressed="false" onclick="togglePassword()"><i class="fa-regular fa-eye toggle-password" aria-hidden="true"></i></button>
                         </div>
                     </div>
 
                     <button type="submit" class="btn-login-main" data-i18n="btn_login">Войти</button>
                 </form>
 
-             <p><span data-i18n="forgot_pass">Забыли пароль?</span> <a href="#" onclick="showToast(t('contact_admin_msg'), 'error')" data-i18n="contact_admin">Обратитесь к администратору</a></p>
+             <p class="login-extra-links"><span data-i18n="forgot_pass">Забыли пароль?</span> <a href="#" onclick="showToast(t('contact_admin_msg'), 'error'); return false" data-i18n="contact_admin">Обратитесь к администратору</a></p>
 
             </div>
         </div>
@@ -140,6 +109,7 @@
     function togglePassword() {
         const passInput = document.getElementById('password');
         const icon = document.querySelector('.toggle-password');
+        icon.parentElement.setAttribute('aria-pressed', String(passInput.type === 'password'));
         if (passInput.type === 'password') {
             passInput.type = 'text';
             icon.classList.remove('fa-eye');
@@ -203,11 +173,16 @@
 
     document.addEventListener('DOMContentLoaded', applyTranslations);
 
+    document.body.classList.toggle("dark-theme", localStorage.getItem("theme") === "dark");
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const login = document.getElementById('login').value;
         const password = document.getElementById('password').value;
 
+        const submit = e.currentTarget.querySelector('button[type=submit]');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        submit.setAttribute('aria-busy', 'true');
         try {
             const response = await fetch('/api/login', {
                 method: 'POST',
@@ -232,6 +207,9 @@
             const lang = localStorage.getItem('appLang') || 'ru';
             const serverError = (typeof translations !== 'undefined' && translations[lang]) ? translations[lang].err_server : 'Ошибка сервера. Попробуйте позже.';
             showToast(serverError, 'error');
+        } finally {
+            submit.disabled = false;
+            submit.removeAttribute('aria-busy');
         }
     });
 </script>
