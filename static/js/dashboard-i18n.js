@@ -912,6 +912,7 @@
   "en": "Grade:"
  }
 };
+ Object.assign(dictionary, {"Управление учебным процессом": {"kz": "Оқу процесін басқару", "en": "Academic management"}, "Рабочее пространство преподавателя": {"kz": "Оқытушының жұмыс кеңістігі", "en": "Teacher workspace"}, "Мои учебные результаты": {"kz": "Менің оқу нәтижелерім", "en": "My academic results"}, "Быстрый доступ": {"kz": "Жылдам қол жеткізу", "en": "Quick access"}, "Навигация": {"kz": "Навигация", "en": "Navigation"}});
  let lang; try { lang=localStorage.getItem('appLang'); } catch (_) {}
  if (!['ru','kz','en'].includes(lang)) lang='ru';
  window.eduT = text => typeof text==='string' ? (dictionary[text]?.[lang] || text) : text;

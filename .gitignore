@@ -5,3 +5,5 @@ venv/
 database.db
 .env
 .pytest_cache/
+
+demo.db

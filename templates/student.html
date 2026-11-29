@@ -8,12 +8,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body class="workspace workspace-student">
     <div id="toast-container"></div>
 
     <div class="sidebar">
         <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduSystem</div>
-        <div class="nav-links">
+        <div class="workspace-label">Мои учебные результаты</div><div class="nav-links" aria-label="Навигация">
             <a href="#" class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-house"></i> Мой профиль</a>
             <a href="#" onclick="switchTab('grades', this)"><i class="fa-solid fa-star"></i> Мои оценки</a>
             <a href="#" onclick="switchTab('enroll', this)"><i class="fa-solid fa-book-open"></i> Запись на дисциплины</a>
@@ -71,7 +71,7 @@
         <div id="tab-monitoring" class="section-content" style="display: none;"><div class="card" id="monitoring" data-role="student"></div></div>
         <div id="tab-journalV3" class="section-content" style="display: none;"><div class="card" id="journalV3" data-role="student"><h3>Учебный журнал</h3></div></div>
         <div id="tab-dashboard" class="section-content">
-            <div class="stats-grid">
+            <section class="workspace-hero"><div><p class="workspace-kicker">EduSystem</p><h1>Мои учебные результаты</h1><p>Быстрый доступ</p></div><div class="quick-actions"><button type="button" data-quick-tab="grades"><i class="fa-solid fa-star" aria-hidden="true"></i><span>Мои оценки</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="journalV3"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Учебный журнал</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="monitoring"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Мониторинг успеваемости</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></section><div class="stats-grid">
                 <div class="stat-box">
                     <div class="stat-info">
                         <div class="lbl">Средний балл (из 5)</div>
@@ -384,5 +384,6 @@
 <script src="/static/js/journal.js"></script>
 <script src="/static/js/report-download.js"></script>
 <script src="/static/js/monitoring.js"></script>
+<script src="/static/js/workspace.js"></script>
 </body>
 </html>

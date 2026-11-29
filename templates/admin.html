@@ -25,12 +25,12 @@
         .activity-date { font-size: 12px; color: var(--text-muted); }
     </style>
 </head>
-<body>
+<body class="workspace workspace-admin">
     <div id="toast-container"></div>
     
     <div class="sidebar">
         <div class="logo"><i class="fa-solid fa-graduation-cap"></i> EduSystem</div>
-        <div class="nav-links">
+        <div class="workspace-label">Управление учебным процессом</div><div class="nav-links" aria-label="Навигация">
             <a href="#" class="active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-house"></i> Дашборд</a>
             <a href="#" onclick="switchTab('teachers', this)"><i class="fa-solid fa-chalkboard-user"></i> Преподаватели</a>
             <a href="#" onclick="switchTab('students', this)"><i class="fa-solid fa-user-graduate"></i> Студенты</a>
@@ -87,7 +87,7 @@
         <div id="tab-monitoring" class="section-content"><div class="card" id="monitoring" data-role="admin"></div></div>
         <div id="tab-journalV3" class="section-content"><div class="card" id="journalV3" data-role="admin"><h3>Учебный журнал</h3></div></div>
         <div id="tab-dashboard" class="section-content active">
-            <div class="stats-grid">
+            <section class="workspace-hero"><div><p class="workspace-kicker">EduSystem</p><h1>Управление учебным процессом</h1><p>Быстрый доступ</p></div><div class="quick-actions"><button type="button" data-quick-tab="academic"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Учебный процесс</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="journalV3"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Учебный журнал</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button><button type="button" data-quick-tab="monitoring"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Мониторинг успеваемости</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></section><div class="stats-grid">
                 <div class="stat-box">
                     <div class="stat-info">
                         <div class="lbl">Всего студентов</div>
@@ -896,5 +896,6 @@
 <script src="/static/js/journal.js"></script>
 <script src="/static/js/report-download.js"></script>
 <script src="/static/js/monitoring.js"></script>
+<script src="/static/js/workspace.js"></script>
 </body>
 </html>
